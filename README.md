@@ -101,6 +101,50 @@ Moti now runs on two boards. The body senses and acts. The brain listens and dec
 
 ---
 
+## 🦿 Mobi — Phone-Faced Biped Humanoid &nbsp;<sub>in development</sub>
+
+[![Repository](https://img.shields.io/badge/ChoHyeongmin1225%2Fmobi--humanoid-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ChoHyeongmin1225/mobi-humanoid)
+![In Development](https://img.shields.io/badge/Status-In%20Development-1E88E5?style=for-the-badge)
+
+> *An open-source, low-cost biped humanoid that uses your phone as its face.*
+
+![Mobi walking in MuJoCo, driven by its own firmware](https://raw.githubusercontent.com/ChoHyeongmin1225/mobi-humanoid/main/docs/media/walk_firmware.gif)
+
+<sub>MuJoCo simulation, driven by Mobi's own C++ firmware through a simulated servo bus: stand → walk at 0.30 m/s → stop → stand. &nbsp;**Left** — side view. &nbsp;**Right** — front view.</sub>
+
+**Mobi = MObile-phone BIped** — 20 degrees of freedom, 43 cm, 3D-printed. Put a phone on its head and the phone becomes its face, eyes, ears and voice. A conversation AI decides what to say and do, and the body expresses it: it looks at you, gestures with its arms and walks. It is a research platform for human–robot interaction where the expensive parts — display, cameras, computing — are already in your pocket.
+
+**Everything so far is virtual.** Parametric CAD, a MuJoCo simulation, a walking policy trained with reinforcement learning, and the robot's firmware tested in the loop are done. Nothing has been printed, bought or assembled yet; the physical build is the next stage.
+
+**Phone on top, balance below**
+
+| | Role | Implementation |
+|---|---|---|
+| 📱 **Phone** | Face, eyes, ears, voice | Display face · camera · microphones · speaker, connected to the conversation AI over WebSocket. Held on by MagSafe/Qi2 magnets, with no cable to the robot. Android app planned |
+| 📡 **Bridge** | Radio link | XIAO ESP32S3 — Bluetooth LE in, UART out |
+| 🦾 **Body** | Walking, balance, safety | OpenCR 1.0 — walking policy at 50 Hz, IMU, safety reflexes · DYNAMIXEL bus at 100 Hz to 20 servos |
+
+The phone sends only short commands (walk, look, gesture), so radio delay never enters the balance loop.
+
+**Walking** — all results from simulation
+
+- 🚶 **Learned gait on co-designed feet** — a reinforcement-learning policy trained on rocker foot plates designed alongside it: **0.325 m/s** at a 0.35 m/s command, straight-legged (0.9° knee bend at mid-stance), 3.4 mm side-to-side sway, and a 180° turn in **3.76 s**.
+- 🛡️ **Pushed and randomized** — no falls in a 24-run speed sweep, and **no falls in the 784 runs pushed below 0.8 N·s** out of 1,000 randomized runs.
+- 🔁 **Firmware in the loop** — the robot's own C++ firmware, built for the PC and connected to the simulation through a simulated servo bus. Across the same 1,000 runs: no falls below 0.8 N·s, and a 180° turn in 3.89 s.
+
+**Built to be cheap and rebuildable**
+
+- 🖨️ **27 PLA parts** — about 690 g and 72 hours on a hobby printer (240 × 190 × 200 mm bed). No machining, no molds, no custom circuit board.
+- 📐 **One source of truth** — joint axes and link lengths live in one parameter file that both the CAD and the simulation read, and pytest checks that dimensions, shapes, simulation and firmware agree.
+- 🔧 **Servo-swappable** — only the brackets that hold a servo change between servo families. Unit 1 validates the design on DYNAMIXEL (₩1,357,400 for all 20 servos); the public version is planned around Feetech ST3215 ($349.80 for 20) and a XIAO ESP32S3–based board.
+- 📦 **Open build files** — a 52-step assembly manual, bill of materials and print list (in Korean), plus STL and STEP for every printed part. Code under MIT; documents and 3D files under CC BY 4.0.
+
+**Closest relatives** — PhoneBot carries a phone in its torso, LOOI is a phone face on wheels, Reachy Mini is a desktop conversation robot, and Open Duck Mini is a DIY biped. In Mobi the phone is the face of a body that walks and gestures, and balance stays on the robot's own board.
+
+**Platform (unit 1)** — OpenCR 1.0 + XIAO ESP32S3 · 20 DYNAMIXEL servos (XL430 × 16, XC430 × 2, XM430 × 2) · three 18650 cells, about 30 Wh · about 2.7 kg with the phone · MuJoCo · C++ firmware
+
+---
+
 ## 🧠 HARU — Embodied Social AI &nbsp;<sub>development ended</sub>
 
 [![Repository](https://img.shields.io/badge/HGU--SIRLab%2FHARU--embodied--social--ai-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/HGU-SIRLab/HARU-embodied-social-ai)

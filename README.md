@@ -44,7 +44,7 @@ Lately that work has moved off the cloud: Moti's brain now runs on a **Jetson AG
 **[2]** **Hyeongmin Cho**, Eunseong Kang, WonHyong Lee.
 *Separable Effects of Robot Error Type on Likeability and Perceived Intelligence: A Within-Subject Comparison.*
 **RiTA 2026** — 14th International Conference on Robot Intelligence Technology and Applications, Daejeon, Korea (Springer LNNS).
-![Accepted](https://img.shields.io/badge/Status-Accepted-2E7D32?style=flat-square) &nbsp;To be presented in December 2026.
+![Presented](https://img.shields.io/badge/Status-Presented-2E7D32?style=flat-square) &nbsp;Oral session TO3H.1, December 3, 2026.
 
 **[1]** **조형민**, 강은성, 임혜원, 윤이름, 이원형.
 *소셜 로봇의 의도적 비완전성(하찮미)이 사용자의 자기 개방 의도에 미치는 영향: 친밀감의 매개 효과를 중심으로*
@@ -101,47 +101,58 @@ Moti now runs on two boards. The body senses and acts. The brain listens and dec
 
 ---
 
-## 🦿 Mobi — Phone-Faced Biped Humanoid &nbsp;<sub>in development</sub>
+## 🦿 Mobi — Phone-Faced Biped Humanoid &nbsp;<sub>v2 · in development</sub>
 
 [![Repository](https://img.shields.io/badge/ChoHyeongmin1225%2Fmobi--humanoid-181717?style=for-the-badge&logo=github&logoColor=white)](https://github.com/ChoHyeongmin1225/mobi-humanoid)
 ![In Development](https://img.shields.io/badge/Status-In%20Development-1E88E5?style=for-the-badge)
 
 > *An open-source, low-cost biped humanoid that uses your phone as its face.*
 
-![Mobi walking in MuJoCo, driven by its own firmware](https://raw.githubusercontent.com/ChoHyeongmin1225/mobi-humanoid/main/docs/media/walk_firmware.gif)
+<p align="center">
+<img src="https://raw.githubusercontent.com/ChoHyeongmin1225/mobi-humanoid/main/docs/media/v2/turn.gif" height="320" alt="Mobi v2 CAD turning around">&nbsp;&nbsp;<img src="https://raw.githubusercontent.com/ChoHyeongmin1225/mobi-humanoid/main/docs/media/v2/walk_hero.gif" height="320" alt="Mobi v2 walking and turning in MuJoCo, driven by its exported walking policy">
+</p>
 
-<sub>MuJoCo simulation, driven by Mobi's own C++ firmware through a simulated servo bus: stand → walk at 0.30 m/s → stop → stand. &nbsp;**Left** — side view. &nbsp;**Right** — front view.</sub>
+<sub>**Left** — the v2 CAD: a rounded dark-grey shell with mint accents, and the phone's screen as its face. &nbsp;**Right** — MuJoCo simulation driven by the exported walking policy: walk forward at 0.25 m/s → turn left → turn right.</sub>
 
-**Mobi = MObile-phone BIped** — 20 degrees of freedom, 43 cm, 3D-printed. Put a phone on its head and the phone becomes its face, eyes, ears and voice. A conversation AI decides what to say and do, and the body expresses it: it looks at you, gestures with its arms and walks. It is a research platform for human–robot interaction where the expensive parts — display, cameras, computing — are already in your pocket.
+**Mobi = MObile-phone BIped** — 20 degrees of freedom, 39 cm, about 1.3 kg with the phone, 3D-printed, no soldering. Put a phone on its head and the phone becomes its face, eyes, ears and voice. A conversation AI decides what to say and do, and the body expresses it: it looks at you, gestures with its arms and walks. It is a research platform for human–robot interaction where the expensive parts — display, cameras, computing — are already in your pocket.
 
-**Everything so far is virtual.** Parametric CAD, a MuJoCo simulation, a walking policy trained with reinforcement learning, and the robot's firmware tested in the loop are done. Nothing has been printed, bought or assembled yet; the physical build is the next stage.
+**v2 — redesigned from scratch.** An expert who looked at the v1 CAD doubted that the printed robot could walk, and the DYNAMIXEL servos had long lead times. So v2 is a new, smaller design at about half the weight: sized in simulation before any CAD was drawn, with the hip and ankle servos paired in blocks and every joint held from both sides, and a walking policy retrained on its own shapes. v1 is kept unchanged on the [`v1` branch](https://github.com/ChoHyeongmin1225/mobi-humanoid/tree/v1).
+
+| | v1 | v2 |
+|---|---|---|
+| Size | 43 cm, about 2.7 kg | 39 cm, about 1.3 kg |
+| Servos | 20 DYNAMIXEL (XL430 · XC430 · XM430) | 20 FEETECH HD-1910-C001, 22.5 g each |
+| Controller | OpenCR 1.0 + XIAO ESP32S3 | Arduino UNO Q + Luwu Dynamics driver board |
+| Power | three 18650 cells, hand-soldered hub | two-cell 8.4 V pack with a plug, no soldering |
+| Printed parts | 27 parts, about 690 g, 72 h | 30 pieces, about 368 g, 40 h |
+
+**Everything is still virtual.** Parametric CAD with an assembly check, a MuJoCo simulation built from that CAD, a walking policy trained with reinforcement learning, and firmware tested on the PC against the simulation and compiled for the robot's board. Nothing has been printed, bought or assembled yet, and the servos have not been measured — the bench scripts for that day are ready. Test prints and the physical build are the next stage.
 
 **Phone on top, balance below**
 
 | | Role | Implementation |
 |---|---|---|
-| 📱 **Phone** | Face, eyes, ears, voice | Display face · camera · microphones · speaker, connected to the conversation AI over WebSocket. Held on by MagSafe/Qi2 magnets, with no cable to the robot. Android app planned |
-| 📡 **Bridge** | Radio link | XIAO ESP32S3 — Bluetooth LE in, UART out |
-| 🦾 **Body** | Walking, balance, safety | OpenCR 1.0 — walking policy at 50 Hz, IMU, safety reflexes · DYNAMIXEL bus at 100 Hz to 20 servos |
+| 📱 **Phone** | Face, eyes, ears, voice | Display face · camera · microphones · speaker, connected to the conversation AI over WebSocket. Held on by a MagSafe-compatible magnet ring, with no cable to the robot. The app is not built yet; a command console on the board stands in for it |
+| 📡 **UNO Q · Linux side** | Radio link | Passes the phone's Bluetooth LE messages to the microcontroller and makes no decisions |
+| 🦾 **UNO Q · microcontroller** | Walking, balance, safety | STM32U585 — one 50 Hz cycle reads 20 servos and the IMU, runs the walking policy for the 12 leg joints, moves the arms and neck, and writes all 20 servo targets |
 
-The phone sends only short commands (walk, look, gesture), so radio delay never enters the balance loop.
+The phone sends only short commands (mode, walk, look), so radio delay never enters the balance loop.
 
-**Walking** — all results from simulation
+**Walking** — all results from simulation, with a published bench fit of the same servo
 
-- 🚶 **Learned gait on co-designed feet** — a reinforcement-learning policy trained on rocker foot plates designed alongside it: **0.325 m/s** at a 0.35 m/s command, straight-legged (0.9° knee bend at mid-stance), 3.4 mm side-to-side sway, and a 180° turn in **3.76 s**.
-- 🛡️ **Pushed and randomized** — no falls in a 24-run speed sweep, and **no falls in the 784 runs pushed below 0.8 N·s** out of 1,000 randomized runs.
-- 🔁 **Firmware in the loop** — the robot's own C++ firmware, built for the PC and connected to the simulation through a simulated servo bus. Across the same 1,000 runs: no falls below 0.8 N·s, and a 180° turn in 3.89 s.
+- 🎲 **Trained and tested on robots that are never quite right** — each simulated robot is drawn at random: servo friction 0.6–1.2 ×, command delay 10–35 ms, battery 6.4–8.2 V, floor friction 0.3–1.2, IMU mounted up to ±3° off, servo zero errors up to ±2.9°, phone mass 0.75–1.05 ×.
+- 🛡️ **Measured over 512 runs per condition** — it walks 0.10 · 0.19 · 0.27 · 0.34 m/s at 0.1 · 0.2 · 0.3 · 0.4 m/s commands. Pushed while walking at 0.2 m/s, by 0.3 · 0.4 · 0.5 · 0.6 m/s (0.3 m/s is about 0.4 N·s), it fell 0% · 2% · 15% · 47% of the time; random arm and head gestures while standing, walking and turning made 0% fall.
+- 🔁 **Firmware in the loop** — the board's C++ core (no heap, no exceptions), built for the PC and wired to a simulated FEETECH servo bus: 0.217 m/s at a 0.2 m/s command, and no fall from a 0.3 m/s push. A lost phone link brings it to a stand after 0.32 s; servos that stop answering switch the torque off after 0.25 s. The sketch compiles at 67% of the UNO Q's program space with half-precision weights, but has not run on a board yet.
 
 **Built to be cheap and rebuildable**
 
-- 🖨️ **27 PLA parts** — about 690 g and 72 hours on a hobby printer (240 × 190 × 200 mm bed). No machining, no molds, no custom circuit board.
-- 📐 **One source of truth** — joint axes and link lengths live in one parameter file that both the CAD and the simulation read, and pytest checks that dimensions, shapes, simulation and firmware agree.
-- 🔧 **Servo-swappable** — only the brackets that hold a servo change between servo families. Unit 1 validates the design on DYNAMIXEL (₩1,357,400 for all 20 servos); the public version is planned around Feetech ST3215 ($349.80 for 20) and a XIAO ESP32S3–based board.
-- 📦 **Open build files** — a 52-step assembly manual, bill of materials and print list (in Korean), plus STL and STEP for every printed part. Code under MIT; documents and 3D files under CC BY 4.0.
+- 🔩 **One servo, one screw, no soldering** — 20 identical bus servos with metal gears, one kind of screw (M2 × 5 countersunk self-tapping, about 250), and electronics that plug together: the UNO Q, a driver board made for it (three servo ports, an IMU, a power switch and a charging jack) and a battery pack with a plug. Every printed piece fits a 240 × 190 × 200 mm hobby-printer bed.
+- 📐 **One source of truth** — the CAD and the simulation are built from one parameter file, the firmware's headers are generated, and pytest checks that everything still agrees.
+- 📦 **Open build files** — STL in print orientation and STEP for every printed part, a 3D preview you can rotate on the repo page, and an assembly-manual draft with three small test prints to try first (in Korean). Code under MIT; documents and 3D files under CC BY 4.0.
 
-**Closest relatives** — PhoneBot carries a phone in its torso, LOOI is a phone face on wheels, Reachy Mini is a desktop conversation robot, and Open Duck Mini is a DIY biped. In Mobi the phone is the face of a body that walks and gestures, and balance stays on the robot's own board.
+**Closest relatives** — PhoneBot carries a phone in its torso, LOOI is a phone face on wheels, Reachy Mini is a desktop conversation robot, and Open Duck Mini is a DIY biped. v2 borrows the size class and leg layout of Rhoban's microban (ideas only, no files) and uses the same servo, board and driver board as Luwu Dynamics' XGO-Duck. In Mobi the phone is the face of a body that walks and gestures, and balance stays on the robot's own board.
 
-**Platform (unit 1)** — OpenCR 1.0 + XIAO ESP32S3 · 20 DYNAMIXEL servos (XL430 × 16, XC430 × 2, XM430 × 2) · three 18650 cells, about 30 Wh · about 2.7 kg with the phone · MuJoCo · C++ firmware
+**Platform (v2)** — Arduino UNO Q (STM32U585 + Linux) + Luwu Dynamics driver board with a 6-axis IMU · 20 FEETECH HD-1910-C001 servos on a 1 Mbps bus · 8.4 V pack of two 18650 cells (3,500 mAh) · about 1.3 kg with a 280 g phone · MuJoCo · C++11 firmware
 
 ---
 
